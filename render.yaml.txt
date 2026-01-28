@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: market-alert-app
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port 10000
+    envVars:
+      - key: NEWS_API_KEY
+        sync: false
+
+  - type: worker
+    name: market-alert-worker
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python worker.py
+    envVars:
+      - key: APP_URL
+        fromService:
+          name: market-alert-app
+          type: web
+          property: url
+      - key: NEWS_API_KEY
+        sync: false
